@@ -1,0 +1,5 @@
+package com.trustmesh.client.dto;
+
+public class ClientProfileResponse {
+
+}

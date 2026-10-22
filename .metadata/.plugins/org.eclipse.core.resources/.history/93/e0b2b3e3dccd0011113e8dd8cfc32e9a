@@ -1,0 +1,5 @@
+package com.trustmesh.milestone.dto;
+
+public class MilestoneResponse {
+
+}

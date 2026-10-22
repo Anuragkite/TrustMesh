@@ -1,0 +1,5 @@
+package com.trustmesh.alert;
+
+public class AlertService {
+
+}

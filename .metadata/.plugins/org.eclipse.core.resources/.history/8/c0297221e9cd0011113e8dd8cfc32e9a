@@ -1,0 +1,67 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: trust-mesh-backend
+
+  datasource:
+    url: ${TRUSTMESH_DB_URL:jdbc:postgresql://localhost:5432/trustmesh}
+    username: ${TRUSTMESH_DB_USER:root}
+    password: ${TRUSTMESH_DB_PASSWORD:root}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 12MB
+
+#  jackson:
+#    time-zone: UTC
+#    serialization:
+#      write-dates-as-timestamps: false
+
+# Business Domain & Custom Configurations
+trustmesh:
+  timezone: Asia/Kolkata
+  jwt:
+    secret: ${TRUSTMESH_JWT_SECRET} # Min 32 characters, supply via env var
+    expiry-minutes: 120
+  storage:
+    type: ${TRUSTMESH_STORAGE_TYPE:local} # "local" or "s3"
+    local-dir: ./uploads
+    s3-bucket: ${TRUSTMESH_S3_BUCKET:}
+    s3-region: ${TRUSTMESH_S3_REGION:ap-south-1}
+    presign-minutes: 10
+  alerts:
+    due-soon-days: 3
+    cron: "0 0 8 * * *" # Daily at 08:00 (Asia/Kolkata)
+  risk:
+    high-avg-delay-days: 7
+    medium-avg-delay-days: 3
+    high-on-time-below-percent: 50
+    medium-on-time-below-percent: 80
+    disputed-share-warning: 0.30
+    disputed-min-contracts: 3
+  cors:
+    allowed-origins:
+      - "http://localhost:3000"
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

@@ -1,0 +1,43 @@
+{"properties": [
+  {
+    "name": "trustmesh.timezone",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.timezone'"
+  },
+  {
+    "name": "trustmesh.jwt.secret",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.jwt.secret'"
+  },
+  {
+    "name": "trustmesh.cors.allowed-origins",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.cors.allowed-origins'"
+  },
+
+  {
+    "name": "trustmesh.risk.high-avg-delay-days",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.risk.high-avg-delay-days'"
+  }
+,{
+    "name": "trustmesh.alerts.due-soon-days",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.alerts.due-soon-days'"
+  }
+,{
+    "name": "trustmesh.storage.type",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.storage.type'"
+  }
+,{
+    "name": "trustmesh.jwt.expiry-minutes",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.jwt.expiry-minutes'"
+  }
+,{
+    "name": "trustmesh.storage.type",
+    "type": "java.lang.String",
+    "description": "A description for 'trustmesh.storage.type'"
+  }
+]}

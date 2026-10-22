@@ -1,0 +1,5 @@
+package com.trustmesh.invoice;
+
+public class Invoice {
+
+}

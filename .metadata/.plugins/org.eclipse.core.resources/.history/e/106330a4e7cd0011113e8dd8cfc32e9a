@@ -1,0 +1,5 @@
+package com.trustmesh.client;
+
+public class ClientController {
+
+}

@@ -1,0 +1,5 @@
+package com.trustmesh.contract;
+
+public class ContractService {
+
+}

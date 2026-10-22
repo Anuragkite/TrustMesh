@@ -1,0 +1,5 @@
+package com.trustmesh.common.idgen;
+
+public class TmCodeFormat {
+
+}

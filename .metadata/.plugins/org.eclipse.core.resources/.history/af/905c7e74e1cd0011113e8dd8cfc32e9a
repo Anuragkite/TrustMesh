@@ -1,0 +1,5 @@
+package com.trustmesh.auth;
+
+public class AuthService {
+
+}

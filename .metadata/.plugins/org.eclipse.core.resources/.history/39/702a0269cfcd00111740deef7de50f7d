@@ -1,0 +1,20 @@
+package com.trustmesh.common.enums;
+
+public enum Role             { CLIENT, FREELANCER }
+public enum ContractStatus   { ACTIVE, COMPLETED, CANCELLED }
+public enum ValidationStatus { PENDING, SUCCESS, FAILED }
+public enum OutcomeStatus    { NONE, SUBMITTED, CONFIRMED, DISPUTED }
+public enum MilestoneStatus  { PENDING, SUBMITTED, APPROVED }
+public enum InvoiceStatus    { PENDING, PAID }
+public enum EvidenceType     { AGREEMENT, INVOICE, PAYMENT_PROOF }
+public enum ActorType        { CLIENT, FREELANCER, SYSTEM }
+
+public enum ActivityAction {
+    CONTRACT_CREATED, CONTRACT_CANCELLED, CONTRACT_COMPLETED,
+    MILESTONE_SUBMITTED, MILESTONE_APPROVED,
+    INVOICE_CREATED, INVOICE_PAID,
+    EVIDENCE_UPLOADED,
+    TESTING_STATUS_CHANGED, PRODUCTION_STATUS_CHANGED,
+    OUTCOME_SUBMITTED, OUTCOME_CONFIRMED, OUTCOME_DISPUTED,
+    INVOICE_DUE_SOON_DETECTED, INVOICE_OVERDUE_DETECTED
+}

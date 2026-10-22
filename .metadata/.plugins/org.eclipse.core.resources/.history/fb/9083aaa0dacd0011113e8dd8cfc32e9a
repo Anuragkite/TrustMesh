@@ -1,0 +1,5 @@
+package com.trustmesh.freelancer;
+
+public interface FreelancerRepository {
+
+}

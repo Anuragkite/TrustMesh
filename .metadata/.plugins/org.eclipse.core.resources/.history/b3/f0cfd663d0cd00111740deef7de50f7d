@@ -1,0 +1,5 @@
+package com.trustmesh.common.persistence;
+
+public class Auditable {
+
+}

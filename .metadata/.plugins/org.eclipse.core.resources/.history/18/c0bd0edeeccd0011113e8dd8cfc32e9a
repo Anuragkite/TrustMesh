@@ -1,0 +1,5 @@
+package com.trustmesh.freelancer.dto;
+
+public class FreelancerProfileResponse {
+
+}

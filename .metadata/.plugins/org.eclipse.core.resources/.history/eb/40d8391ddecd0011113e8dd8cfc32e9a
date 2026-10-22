@@ -1,0 +1,5 @@
+package com.trustmesh.reputation;
+
+public interface RiskAssessor {
+
+}

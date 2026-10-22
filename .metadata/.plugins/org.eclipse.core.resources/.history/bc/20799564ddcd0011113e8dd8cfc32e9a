@@ -1,0 +1,5 @@
+package com.trustmesh.evidence.dto;
+
+public class EvidenceResponse {
+
+}

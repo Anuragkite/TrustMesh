@@ -1,0 +1,5 @@
+package com.trustmesh.common.storage;
+
+public class S3FileStorageService {
+
+}

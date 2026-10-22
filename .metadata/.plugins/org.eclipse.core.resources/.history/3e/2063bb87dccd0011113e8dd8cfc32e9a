@@ -1,0 +1,5 @@
+package com.trustmesh.auth.dto;
+
+public class AuthDtos {
+
+}
