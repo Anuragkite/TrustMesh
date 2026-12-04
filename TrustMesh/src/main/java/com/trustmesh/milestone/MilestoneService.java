@@ -1,5 +1,7 @@
 package com.trustmesh.milestone;
 
+import java.util.List;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,5 +68,16 @@ public class MilestoneService {
 
         contractCompletionService.evaluate(contract);
         return MilestoneResponse.from(milestone);
+    }
+
+    @Transactional(readOnly = true)
+    public List<MilestoneResponse> getByContract(Long contractId, AuthUser actor) {
+        Contract contract = contractRepository.findById(contractId)
+                .orElseThrow(() -> new NotFoundException("Contract not found"));
+        contractAccess.requireParticipant(contract, actor);
+
+        return milestoneRepository.findByContract_ContractIdOrderByDueDateAsc(contractId).stream()
+                .map(MilestoneResponse::from)
+                .toList();
     }
 }

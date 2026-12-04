@@ -5,9 +5,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.trustmesh.common.enums.ContractStatus;
+import com.trustmesh.common.enums.MilestoneStatus;
 import com.trustmesh.common.enums.OutcomeStatus;
 import com.trustmesh.common.enums.ValidationStatus;
 import com.trustmesh.contract.Contract;
+import com.trustmesh.milestone.Milestone;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Digits;
@@ -26,6 +28,24 @@ public final class ContractDtos {
             @NotNull LocalDate dueDate,
             @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal amount
     ) {}
+
+    public record MilestoneItemResponse(
+            Long milestoneId,
+            String title,
+            BigDecimal amount,
+            LocalDate dueDate,
+            MilestoneStatus status
+    ) {
+        public static MilestoneItemResponse from(Milestone m) {
+            return new MilestoneItemResponse(
+                    m.getMilestoneId(),
+                    m.getTitle(),
+                    m.getAmount(),
+                    m.getDueDate(),
+                    m.getStatus()
+            );
+        }
+    }
 
     public record CreateContractRequest(
             @NotBlank @Pattern(regexp = "^TM-[0-9]{8}$", message = "Invalid TM code format") String clientTmCode,
@@ -46,7 +66,10 @@ public final class ContractDtos {
             ValidationStatus testingStatus,
             ValidationStatus productionStatus,
             LocalDate startDate,
-            LocalDate endDate
+            LocalDate endDate,
+            String clientName,
+            String freelancerName,
+            String clientTmCode
     ) {
         public static ContractSummaryResponse from(Contract c) {
             return new ContractSummaryResponse(
@@ -58,7 +81,10 @@ public final class ContractDtos {
                     c.getTestingStatus(),
                     c.getProductionStatus(),
                     c.getStartDate(),
-                    c.getEndDate()
+                    c.getEndDate(),
+                    c.getClient() != null ? c.getClient().getName() : null,
+                    c.getFreelancer() != null ? c.getFreelancer().getName() : null,
+                    c.getClient() != null ? c.getClient().getTmCode() : null
             );
         }
     }
@@ -77,9 +103,12 @@ public final class ContractDtos {
             ValidationStatus productionStatus,
             OutcomeStatus outcomeStatus,
             LocalDate startDate,
-            LocalDate endDate
+            LocalDate endDate,
+            List<MilestoneItemResponse> milestones
     ) {
         public static ContractDetailResponse from(Contract c) {
+            List<MilestoneItemResponse> ms = c.getMilestones() == null ? List.of() :
+                    c.getMilestones().stream().map(MilestoneItemResponse::from).toList();
             return new ContractDetailResponse(
                     c.getContractId(),
                     c.getClient().getClientId(),
@@ -94,7 +123,8 @@ public final class ContractDtos {
                     c.getProductionStatus(),
                     c.getOutcomeStatus(),
                     c.getStartDate(),
-                    c.getEndDate()
+                    c.getEndDate(),
+                    ms
             );
         }
     }
