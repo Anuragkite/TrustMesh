@@ -6,6 +6,8 @@ import org.hibernate.annotations.CreationTimestamp;
 
 import com.trustmesh.common.enums.EvidenceType;
 import com.trustmesh.contract.Contract;
+import com.trustmesh.invoice.Invoice;
+import com.trustmesh.milestone.Milestone;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -36,6 +38,14 @@ public class Evidence {
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "contract_id", nullable = false, updatable = false)
     private Contract contract;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "milestone_id")
+    private Milestone milestone;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "invoice_id")
+    private Invoice invoice;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)

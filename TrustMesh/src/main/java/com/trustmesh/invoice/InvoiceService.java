@@ -11,6 +11,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.trustmesh.activity.ActivityLogService;
 import com.trustmesh.common.enums.ActivityAction;
 import com.trustmesh.common.enums.ActorType;
+import com.trustmesh.common.enums.ContractStatus;
 import com.trustmesh.common.enums.EvidenceType;
 import com.trustmesh.common.enums.InvoiceStatus;
 import com.trustmesh.common.enums.MilestoneStatus;
@@ -52,7 +53,9 @@ public class InvoiceService {
                 .orElseThrow(() -> new NotFoundException("Contract not found"));
 
         contractAccess.requireFreelancer(contract, actor);
-        contract.requireActive();
+        if (contract.getStatus() != ContractStatus.ACTIVE && contract.getStatus() != ContractStatus.CANCELLED) {
+            throw new BusinessRuleException("Invoice cannot be paid for contract in status: " + contract.getStatus());
+        }
 
         if (milestone.getStatus() != MilestoneStatus.APPROVED) {
             throw new BusinessRuleException("Milestone must be APPROVED to create an invoice");
@@ -86,7 +89,9 @@ public class InvoiceService {
                 .orElseThrow(() -> new NotFoundException("Contract not found"));
 
         contractAccess.requireFreelancer(contract, actor);
-        contract.requireActive();
+        if (contract.getStatus() != ContractStatus.ACTIVE && contract.getStatus() != ContractStatus.CANCELLED) {
+            throw new BusinessRuleException("Invoice cannot be paid for contract in status: " + contract.getStatus());
+        }
 
         if (invoice.getStatus() != InvoiceStatus.PENDING) {
             throw new BusinessRuleException("Invoice is already " + invoice.getStatus());
@@ -102,6 +107,7 @@ public class InvoiceService {
 
         Evidence evidence = new Evidence();
         evidence.setContract(contract);
+        evidence.setInvoice(invoice);
         evidence.setType(EvidenceType.PAYMENT_PROOF);
         evidence.setFileUrl(fileUrl);
         evidenceRepository.save(evidence);

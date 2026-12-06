@@ -8,5 +8,7 @@ public interface FreelancerRepository extends JpaRepository<Freelancer, Long> {
 
     Optional<Freelancer> findByEmail(String email);
 
+    Optional<Freelancer> findByTmCode(String tmCode);
+
     boolean existsByEmail(String email);
 }

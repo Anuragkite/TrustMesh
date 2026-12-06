@@ -32,7 +32,7 @@ public class ContractController {
     private final ContractService contractService;
 
     @PostMapping
-    @PreAuthorize("hasRole('FREELANCER')")
+    @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<ContractDtos.ContractDetailResponse> create(
             @Valid @RequestBody ContractDtos.CreateContractRequest req,
             @AuthenticationPrincipal AuthUser actor) {
@@ -54,6 +54,23 @@ public class ContractController {
             @PathVariable Long id,
             @AuthenticationPrincipal AuthUser actor) {
         return ResponseEntity.ok(contractService.getById(id, actor));
+    }
+
+    @PostMapping("/{id}/accept")
+    @PreAuthorize("hasRole('FREELANCER')")
+    public ResponseEntity<ContractDtos.ContractDetailResponse> accept(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthUser actor) {
+        return ResponseEntity.ok(contractService.accept(id, actor));
+    }
+
+    @PostMapping("/{id}/reject")
+    @PreAuthorize("hasRole('FREELANCER')")
+    public ResponseEntity<Void> reject(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthUser actor) {
+        contractService.reject(id, actor);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/{id}/cancel")

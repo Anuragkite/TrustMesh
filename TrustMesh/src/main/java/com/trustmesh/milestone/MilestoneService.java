@@ -16,6 +16,7 @@ import com.trustmesh.contract.Contract;
 import com.trustmesh.contract.ContractAccess;
 import com.trustmesh.contract.ContractCompletionService;
 import com.trustmesh.contract.ContractRepository;
+import com.trustmesh.evidence.EvidenceRepository;
 import com.trustmesh.milestone.dto.MilestoneResponse;
 
 import lombok.RequiredArgsConstructor;
@@ -29,6 +30,7 @@ public class MilestoneService {
     private final ActivityLogService activityLogService;
     private final ContractCompletionService contractCompletionService;
     private final ContractAccess contractAccess;
+    private final EvidenceRepository evidenceRepository;
 
     @Transactional
     public MilestoneResponse submit(Long milestoneId, AuthUser actor) {
@@ -42,6 +44,9 @@ public class MilestoneService {
 
         if (milestone.getStatus() != MilestoneStatus.PENDING) {
             throw new BusinessRuleException("Milestone must be PENDING to submit, current: " + milestone.getStatus());
+        }
+        if (!evidenceRepository.existsByMilestone_MilestoneId(milestoneId)) {
+            throw new BusinessRuleException("Supporting deliverable or evidence is required before submitting a milestone");
         }
 
         milestone.setStatus(MilestoneStatus.SUBMITTED);

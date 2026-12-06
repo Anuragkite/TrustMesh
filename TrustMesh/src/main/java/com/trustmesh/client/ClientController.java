@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.trustmesh.client.dto.ClientProfileResponse;
+import com.trustmesh.common.exception.ForbiddenException;
 import com.trustmesh.common.exception.NotFoundException;
 import com.trustmesh.common.security.AuthUser;
 import com.trustmesh.reputation.ReputationService;
@@ -42,9 +43,16 @@ public class ClientController {
     }
 
     @GetMapping("/lookup/{tmCode}")
+    @PreAuthorize("hasRole('CLIENT')")
     public ResponseEntity<ReputationResponse> lookupReputation(
             @PathVariable String tmCode,
+            @AuthenticationPrincipal AuthUser actor,
             HttpServletRequest request) {
+        Client client = clientRepository.findById(actor.id())
+                .orElseThrow(() -> new NotFoundException("Client not found"));
+        if (!client.getTmCode().equals(tmCode)) {
+            throw new ForbiddenException("You are only authorized to view your own reputation");
+        }
         String ip = extractClientIp(request);
         lookupRateLimiter.check(ip);
 

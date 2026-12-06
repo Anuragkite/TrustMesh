@@ -48,7 +48,7 @@ public final class ContractDtos {
     }
 
     public record CreateContractRequest(
-            @NotBlank @Pattern(regexp = "^TM-[0-9]{8}$", message = "Invalid TM code format") String clientTmCode,
+            @NotBlank @Pattern(regexp = "^TM-[0-9]{8}$", message = "Invalid TM code format") String freelancerTmCode,
             @NotBlank @Size(max = 200) String title,
             String description,
             @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal totalAmount,

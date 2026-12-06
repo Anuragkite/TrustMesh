@@ -13,6 +13,7 @@ import com.trustmesh.common.enums.ActivityAction;
 import com.trustmesh.common.enums.ActorType;
 import com.trustmesh.common.enums.ContractStatus;
 import com.trustmesh.common.enums.InvoiceStatus;
+import com.trustmesh.common.enums.Role;
 import com.trustmesh.common.exception.NotFoundException;
 import com.trustmesh.common.security.AuthUser;
 import com.trustmesh.contract.Contract;
@@ -68,7 +69,13 @@ public class AlertService {
     }
 
     @Transactional(readOnly = true)
-    public Page<Alert> getFreelancerAlerts(boolean unreadOnly, AuthUser actor, Pageable pageable) {
+    public Page<Alert> getAlerts(boolean unreadOnly, AuthUser actor, Pageable pageable) {
+        if (actor.role() == Role.CLIENT) {
+            if (unreadOnly) {
+                return alertRepository.findByClient_ClientIdAndReadOrderByCreatedAtDesc(actor.id(), false, pageable);
+            }
+            return alertRepository.findByClient_ClientIdOrderByCreatedAtDesc(actor.id(), pageable);
+        }
         if (unreadOnly) {
             return alertRepository.findByFreelancer_FreelancerIdAndReadOrderByCreatedAtDesc(actor.id(), false, pageable);
         }
@@ -79,7 +86,9 @@ public class AlertService {
     public void markAsRead(Long alertId, AuthUser actor) {
         Alert alert = alertRepository.findById(alertId)
                 .orElseThrow(() -> new NotFoundException("Alert not found"));
-        if (!alert.getFreelancer().getFreelancerId().equals(actor.id())) {
+        boolean isOwner = (actor.role() == Role.CLIENT && alert.getClient() != null && alert.getClient().getClientId().equals(actor.id()))
+                || (actor.role() == Role.FREELANCER && alert.getFreelancer() != null && alert.getFreelancer().getFreelancerId().equals(actor.id()));
+        if (!isOwner) {
             throw new NotFoundException("Alert not found");
         }
         alert.setRead(true);

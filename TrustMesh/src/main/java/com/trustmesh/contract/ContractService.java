@@ -43,11 +43,15 @@ public class ContractService {
 
     @Transactional
     public ContractDtos.ContractDetailResponse create(ContractDtos.CreateContractRequest req, AuthUser actor) {
-        Client client = clientRepository.findByTmCode(req.clientTmCode())
-                .orElseThrow(() -> new NotFoundException("Client not found with TM code: " + req.clientTmCode()));
-        Freelancer freelancer = freelancerRepository.findById(actor.id())
-                .orElseThrow(() -> new NotFoundException("Freelancer profile not found"));
+        Client client = clientRepository.findById(actor.id())
+                .orElseThrow(() -> new NotFoundException("Client profile not found"));
+        Freelancer freelancer = freelancerRepository.findByTmCode(req.freelancerTmCode())
+                .orElseThrow(() -> new NotFoundException("Freelancer not found with TM code: " + req.freelancerTmCode()));
 
+        java.time.LocalDate today = java.time.LocalDate.now();
+        if (req.startDate().isBefore(today)) {
+            throw new BusinessRuleException("startDate must not be in the past");
+        }
         if (req.startDate().isAfter(req.endDate())) {
             throw new BusinessRuleException("startDate must not be after endDate");
         }
@@ -57,6 +61,9 @@ public class ContractService {
 
         BigDecimal sum = BigDecimal.ZERO;
         for (ContractDtos.MilestoneInput m : req.milestones()) {
+            if (m.dueDate().isBefore(today)) {
+                throw new BusinessRuleException("Milestone '" + m.title() + "' dueDate must not be in the past");
+            }
             if (m.dueDate().isBefore(req.startDate()) || m.dueDate().isAfter(req.endDate())) {
                 throw new BusinessRuleException("Milestone '" + m.title() + "' dueDate must fall between startDate and endDate");
             }
@@ -73,7 +80,8 @@ public class ContractService {
         contract.setTotalAmount(req.totalAmount().setScale(2, RoundingMode.HALF_UP));
         contract.setStartDate(req.startDate());
         contract.setEndDate(req.endDate());
-        contract.setStatus(ContractStatus.ACTIVE);
+        contract.setStatus(ContractStatus.PENDING_ACCEPTANCE);
+        contract.setExpiresAt(java.time.Instant.now().plus(72, java.time.temporal.ChronoUnit.HOURS));
         contract.setTestingStatus(ValidationStatus.PENDING);
         contract.setProductionStatus(ValidationStatus.PENDING);
         contract.setOutcomeStatus(OutcomeStatus.NONE);
@@ -91,8 +99,36 @@ public class ContractService {
         }
 
         contractRepository.save(contract);
-        activityLogService.log(contract, ActorType.FREELANCER, actor.id(), ActivityAction.CONTRACT_CREATED);
+        activityLogService.log(contract, ActorType.CLIENT, actor.id(), ActivityAction.CONTRACT_CREATED);
         return ContractDtos.ContractDetailResponse.from(contract);
+    }
+
+    @Transactional
+    public ContractDtos.ContractDetailResponse accept(Long id, AuthUser actor) {
+        Contract contract = contractRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Contract not found"));
+        contractAccess.requireFreelancer(contract, actor);
+        if (contract.getStatus() != ContractStatus.PENDING_ACCEPTANCE) {
+            throw new BusinessRuleException("Contract is not pending acceptance");
+        }
+        if (contract.getExpiresAt() != null && java.time.Instant.now().isAfter(contract.getExpiresAt())) {
+            contract.setStatus(ContractStatus.EXPIRED);
+            throw new BusinessRuleException("Contract proposal has expired");
+        }
+        contract.setStatus(ContractStatus.ACTIVE);
+        contract.setAcceptedAt(java.time.Instant.now());
+        return ContractDtos.ContractDetailResponse.from(contract);
+    }
+
+    @Transactional
+    public void reject(Long id, AuthUser actor) {
+        Contract contract = contractRepository.findByIdForUpdate(id)
+                .orElseThrow(() -> new NotFoundException("Contract not found"));
+        contractAccess.requireFreelancer(contract, actor);
+        if (contract.getStatus() != ContractStatus.PENDING_ACCEPTANCE) {
+            throw new BusinessRuleException("Contract is not pending acceptance");
+        }
+        contract.setStatus(ContractStatus.REJECTED);
     }
 
     @Transactional(readOnly = true)

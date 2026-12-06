@@ -58,9 +58,9 @@ public class AuthService {
         freelancer.setPassword(passwordEncoder.encode(req.password()));
         freelancer.setSkills(req.skills() != null ? req.skills().trim() : null);
 
-        freelancerRepository.save(freelancer);
+        freelancerRepository.saveAndFlush(freelancer);
         String token = jwtService.issue(freelancer.getFreelancerId(), Role.FREELANCER);
-        return new AuthDtos.FreelancerAuthResponse(freelancer.getFreelancerId(), token);
+        return new AuthDtos.FreelancerAuthResponse(freelancer.getFreelancerId(), freelancer.getTmCode(), token);
     }
 
     @Transactional(readOnly = true)

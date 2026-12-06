@@ -20,7 +20,6 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/alerts")
 @RequiredArgsConstructor
-@PreAuthorize("hasRole('FREELANCER')")
 public class AlertController {
 
     private final AlertService alertService;
@@ -30,7 +29,7 @@ public class AlertController {
             @RequestParam(defaultValue = "false") boolean unreadOnly,
             @AuthenticationPrincipal AuthUser actor,
             @PageableDefault(size = 20) Pageable pageable) {
-        return ResponseEntity.ok(alertService.getFreelancerAlerts(unreadOnly, actor, pageable));
+        return ResponseEntity.ok(alertService.getAlerts(unreadOnly, actor, pageable));
     }
 
     @PatchMapping("/{id}/read")

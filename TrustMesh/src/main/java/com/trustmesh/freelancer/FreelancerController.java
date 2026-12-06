@@ -14,6 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.trustmesh.common.exception.NotFoundException;
 import com.trustmesh.common.security.AuthUser;
 import com.trustmesh.freelancer.dto.FreelancerProfileResponse;
+import com.trustmesh.reputation.ReputationService;
+import com.trustmesh.reputation.dto.ReputationResponse;
 
 import lombok.RequiredArgsConstructor;
 
@@ -23,6 +25,7 @@ import lombok.RequiredArgsConstructor;
 public class FreelancerController {
 
     private final FreelancerRepository freelancerRepository;
+    private final ReputationService reputationService;
 
     @GetMapping("/me")
     @PreAuthorize("hasRole('FREELANCER')")
@@ -32,6 +35,7 @@ public class FreelancerController {
 
         return ResponseEntity.ok(new FreelancerProfileResponse(
                 freelancer.getFreelancerId(),
+                freelancer.getTmCode(),
                 freelancer.getName(),
                 freelancer.getEmail(),
                 freelancer.getSkills()
@@ -51,6 +55,7 @@ public class FreelancerController {
         return ResponseEntity.ok(list.stream()
                 .map(f -> new FreelancerProfileResponse(
                         f.getFreelancerId(),
+                        f.getTmCode(),
                         f.getName(),
                         f.getEmail(),
                         f.getSkills()
@@ -64,9 +69,15 @@ public class FreelancerController {
 
         return ResponseEntity.ok(new FreelancerProfileResponse(
                 freelancer.getFreelancerId(),
+                freelancer.getTmCode(),
                 freelancer.getName(),
                 freelancer.getEmail(),
                 freelancer.getSkills()
         ));
+    }
+
+    @GetMapping("/{id}/reputation")
+    public ResponseEntity<ReputationResponse> getReputation(@PathVariable Long id) {
+        return ResponseEntity.ok(reputationService.lookupFreelancer(id));
     }
 }

@@ -4,6 +4,7 @@ import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.trustmesh.client.Client;
 import com.trustmesh.contract.Contract;
 import com.trustmesh.freelancer.Freelancer;
 
@@ -31,9 +32,13 @@ public class Alert {
     @Column(name = "alert_id")
     private Long alertId;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "freelancer_id", nullable = false, updatable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "freelancer_id", updatable = false)
     private Freelancer freelancer;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "client_id", updatable = false)
+    private Client client;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "contract_id", nullable = false, updatable = false)

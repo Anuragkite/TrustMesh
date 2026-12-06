@@ -69,8 +69,14 @@ public class Contract extends Auditable {
     private LocalDate endDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, length = 20)
-    private ContractStatus status = ContractStatus.ACTIVE;
+    @Column(nullable = false, length = 25)
+    private ContractStatus status = ContractStatus.PENDING_ACCEPTANCE;
+
+    @Column(name = "expires_at")
+    private java.time.Instant expiresAt;
+
+    @Column(name = "accepted_at")
+    private java.time.Instant acceptedAt;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "testing_status", nullable = false, length = 20)

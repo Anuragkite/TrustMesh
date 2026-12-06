@@ -67,9 +67,6 @@ public class SecurityConfig {
             )
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/clients/lookup/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/evidence/local-file/**").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/v1/freelancers/**").permitAll()
                 .requestMatchers("/swagger-ui/**", "/v3/api-docs/**", "/swagger-ui.html").permitAll()
                 .requestMatchers("/actuator/health").permitAll()
                 .anyRequest().authenticated()

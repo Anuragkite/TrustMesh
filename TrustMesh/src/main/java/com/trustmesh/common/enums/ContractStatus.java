@@ -1,5 +1,5 @@
 package com.trustmesh.common.enums;
 
 public enum ContractStatus {
-	ACTIVE, COMPLETED, CANCELLED
+	PENDING_ACCEPTANCE, ACTIVE, COMPLETED, CANCELLED, REJECTED, EXPIRED
 }

@@ -38,9 +38,11 @@ public class EvidenceController {
     public ResponseEntity<EvidenceResponse> upload(
             @PathVariable Long contractId,
             @RequestParam EvidenceType type,
+            @RequestParam(required = false) Long milestoneId,
+            @RequestParam(required = false) Long invoiceId,
             @RequestPart("file") MultipartFile file,
             @AuthenticationPrincipal AuthUser actor) {
-        EvidenceResponse res = evidenceService.upload(contractId, type, file, actor);
+        EvidenceResponse res = evidenceService.upload(contractId, type, milestoneId, invoiceId, file, actor);
         return ResponseEntity.ok(res);
     }
 
@@ -51,12 +53,11 @@ public class EvidenceController {
         return ResponseEntity.ok(evidenceService.getByContract(contractId, actor));
     }
 
-    @GetMapping("/evidence/local-file")
-    public ResponseEntity<Resource> downloadLocalFile(@RequestParam String path) {
-        File file = new File(path);
-        if (!file.exists() || !file.isFile()) {
-            throw new NotFoundException("Requested file not found on local disk");
-        }
+    @GetMapping("/evidence/{id}/download")
+    public ResponseEntity<Resource> downloadById(
+            @PathVariable Long id,
+            @AuthenticationPrincipal AuthUser actor) {
+        File file = evidenceService.getAuthorizedFile(id, actor);
         Resource resource = new FileSystemResource(file);
         return ResponseEntity.ok()
                 .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + file.getName() + "\"")

@@ -3,6 +3,7 @@ package com.trustmesh.freelancer;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.trustmesh.common.idgen.TmCode;
 import com.trustmesh.common.persistence.Auditable;
 import com.trustmesh.contract.Contract;
 
@@ -27,6 +28,10 @@ public class Freelancer extends Auditable {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "freelancer_id")
     private Long freelancerId;
+
+    @TmCode
+    @Column(name = "tm_code", nullable = false, unique = true, updatable = false, length = 32)
+    private String tmCode;
 
     @Column(nullable = false, length = 120)
     private String name;

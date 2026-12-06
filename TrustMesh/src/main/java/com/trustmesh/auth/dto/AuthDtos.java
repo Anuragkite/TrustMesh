@@ -31,6 +31,6 @@ public final class AuthDtos {
     ) {}
 
     public record ClientAuthResponse(Long clientId, String tmCode, String token) {}
-    public record FreelancerAuthResponse(Long freelancerId, String token) {}
+    public record FreelancerAuthResponse(Long freelancerId, String tmCode, String token) {}
     public record LoginResponse(String token, Role role, Long userId) {}
 }

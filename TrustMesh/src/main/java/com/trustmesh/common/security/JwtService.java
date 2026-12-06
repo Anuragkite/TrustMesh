@@ -7,12 +7,12 @@ import java.util.Date;
 
 import javax.crypto.SecretKey;
 
-import org.opensaml.soap.wstrust.Claims;
 import org.springframework.stereotype.Service;
 
 import com.trustmesh.common.config.AppProperties;
 import com.trustmesh.common.enums.Role;
 
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
